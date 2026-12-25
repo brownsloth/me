@@ -1,10 +1,14 @@
 const log = document.getElementById("routine-log");
 const statusRow = document.getElementById("status-row");
 const routineNow = document.getElementById("routine-now");
+const pager = document.getElementById("pager");
 const days = window.PAGES.routine;
 const statuses = ["All", "Successful", "Unsuccessful"];
+const pageSize = 3;
 
 let status = "All";
+let page = window.Pager.readPage();
+let pageState = window.Pager.slice([], page, pageSize);
 
 function itemsOf(day) {
   return day.morning.concat(day.midday, day.night);
@@ -65,16 +69,27 @@ function render() {
   const visible = days.filter(function (day) {
     return status === "All" || dayStatus(day) === status;
   });
+  pageState = window.Pager.slice(visible, page, pageSize);
+  page = pageState.page;
+  window.Pager.writePage(page);
   statusRow.innerHTML = statuses.map(chip).join("");
   routineNow.textContent = (status === "All" ? "All days" : status) + " · " + visible.length + (visible.length === 1 ? " day" : " days");
-  log.innerHTML = visible.map(cardMarkup).join("");
+  log.innerHTML = pageState.items.map(cardMarkup).join("");
+  window.Pager.render(pager, pageState, visible.length === 1 ? "day" : "days");
 }
 
 statusRow.addEventListener("click", function (event) {
   const button = event.target.closest("button[data-status]");
   if (!button) return;
   status = button.dataset.status;
+  page = 1;
   render();
+});
+
+window.Pager.bind(pager, function () { return pageState; }, function (next) {
+  page = next;
+  render();
+  window.scrollTo(0, 0);
 });
 
 render();

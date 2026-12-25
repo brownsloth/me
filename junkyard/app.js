@@ -1,11 +1,15 @@
 const grid = document.getElementById("junk-grid");
 const kindRow = document.getElementById("kind-row");
 const junkNow = document.getElementById("junk-now");
+const pager = document.getElementById("pager");
 const items = window.JUNKYARD.items;
 const kinds = ["All"].concat(window.JUNKYARD.kinds);
+const pageSize = 6;
 
 let kind = "All";
+let page = window.Pager.readPage();
 let visible = items.slice();
+let pageState = window.Pager.slice(visible, page, pageSize);
 
 function chip(label) {
   return (
@@ -40,15 +44,20 @@ function cardMarkup(item, index) {
 
 function render() {
   visible = kind === "All" ? items.slice() : items.filter(function (item) { return item.kind === kind; });
+  pageState = window.Pager.slice(visible, page, pageSize);
+  page = pageState.page;
+  window.Pager.writePage(page);
   kindRow.innerHTML = kinds.map(chip).join("");
   junkNow.textContent = (kind === "All" ? "All kinds" : kind) + " · " + visible.length + (visible.length === 1 ? " card" : " cards");
-  grid.innerHTML = visible.map(cardMarkup).join("");
+  grid.innerHTML = pageState.items.map(cardMarkup).join("");
+  window.Pager.render(pager, pageState, visible.length === 1 ? "card" : "cards");
 }
 
 kindRow.addEventListener("click", function (event) {
   const button = event.target.closest("button[data-kind]");
   if (!button) return;
   kind = button.dataset.kind;
+  page = 1;
   render();
 });
 
@@ -57,6 +66,12 @@ grid.addEventListener("click", function (event) {
   if (!card) return;
   const flipped = card.getAttribute("aria-pressed") === "true";
   card.setAttribute("aria-pressed", flipped ? "false" : "true");
+});
+
+window.Pager.bind(pager, function () { return pageState; }, function (next) {
+  page = next;
+  render();
+  window.scrollTo(0, 0);
 });
 
 const requestedKind = new URLSearchParams(window.location.search).get("kind");

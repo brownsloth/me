@@ -1,6 +1,16 @@
-const page = document.body.dataset.page;
+const pageName = document.body.dataset.page;
 const grid = document.getElementById("page-grid");
-const items = (window.PAGES && window.PAGES[page]) || [];
+const pager = document.getElementById("pager");
+const items = (window.PAGES && window.PAGES[pageName]) || [];
+const pageSize = pageName === "days" ? 3 : 6;
+const nouns = {
+  myths: ["myth", "myths"],
+  gists: ["gist", "gists"],
+  days: ["day", "days"]
+}[pageName] || ["item", "items"];
+
+let page = window.Pager.readPage();
+let pageState = window.Pager.slice(items, page, pageSize);
 
 function mythCard(item) {
   return (
@@ -34,10 +44,24 @@ function dayCard(item) {
   );
 }
 
-const render = {
+const renderCard = {
   myths: mythCard,
   gists: gistCard,
   days: dayCard
-}[page];
+}[pageName];
 
-grid.innerHTML = items.map(render).join("");
+function render() {
+  pageState = window.Pager.slice(items, page, pageSize);
+  page = pageState.page;
+  window.Pager.writePage(page);
+  grid.innerHTML = pageState.items.map(renderCard).join("");
+  window.Pager.render(pager, pageState, items.length === 1 ? nouns[0] : nouns[1]);
+}
+
+window.Pager.bind(pager, function () { return pageState; }, function (next) {
+  page = next;
+  render();
+  window.scrollTo(0, 0);
+});
+
+render();
