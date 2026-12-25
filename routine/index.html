@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routine · Tarun Sharma</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="routine">
+  <header class="top">
+    <a class="mark" href="/">Tarun Sharma</a>
+    <nav>
+      <a href="/projects/">Projects</a>
+      <a href="/journal/">Journal</a>
+      <a href="/junkyard/">Junkyard</a>
+      <a href="/books/">Books</a>
+      <a href="/movies/">Movies</a>
+      <a href="/shows/">Shows</a>
+      <a href="/myths/">Myths</a>
+      <a href="/gists/">Gists</a>
+      <a href="/days/">Days</a>
+      <a href="/routine/" aria-current="page">Routine</a>
+    </nav>
+  </header>
+
+  <main class="routine-main">
+    <section class="intro">
+      <p class="kicker">tarunsharm.com/routine</p>
+      <h1>Routine</h1>
+      <p class="lede">One card per day. Each card keeps the morning, midday, and night checklists, and whether the day was successful. These cards are samples for the layout.</p>
+    </section>
+
+    <section class="filters" aria-label="Filter the routine log">
+      <div>
+        <p class="filter-label">Days</p>
+        <div class="chip-row" id="status-row"></div>
+      </div>
+    </section>
+
+    <p class="group-now" id="routine-now">All days</p>
+    <section class="routine-log" id="routine-log" aria-label="Routine cards"></section>
+  </main>
+
+  <script src="/data.js"></script>
+  <script src="/routine/app.js"></script>
+</body>
+</html>
